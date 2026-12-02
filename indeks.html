@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ketenagakerjaan Quest - Game Edukasi Ekonomi Kelas XI</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for Victory Animations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .gradient-bg { background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 50%, #06b6d4 100%); }
+        .pulse-slow { animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen text-slate-800 flex flex-col justify-between">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="bg-white/90 backdrop-blur-md shadow-md sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <!-- Brand -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('dashboard')">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-lg font-bold text-xl">
+                    <i class="fa-solid fa-briefcase"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-indigo-900 leading-tight">Ketenagakerjaan Quest</h1>
+                    <p class="text-xs text-slate-500">Ekonomi Kelas XI • Kurikulum Merdeka</p>
+                </div>
+            </div>
+
+            <!-- Gamification Status Bar -->
+            <div class="flex items-center gap-3 bg-slate-100 px-4 py-2 rounded-full border border-slate-200">
+                <!-- Level -->
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-indigo-700">
+                    <i class="fa-solid fa-crown text-amber-500"></i>
+                    <span id="nav-level-title">Pencari Kerja</span>
+                </div>
+                <div class="h-4 w-px bg-slate-300"></div>
+                <!-- XP -->
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                    <i class="fa-solid fa-bolt text-amber-500"></i>
+                    <span>XP: <strong id="nav-xp">0</strong></span>
+                </div>
+                <div class="h-4 w-px bg-slate-300"></div>
+                <!-- Koin -->
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-amber-700">
+                    <i class="fa-solid fa-coins text-amber-500"></i>
+                    <span id="nav-coins">0</span>
+                </div>
+                <div class="h-4 w-px bg-slate-300"></div>
+                <!-- Audio Toggle -->
+                <button onclick="toggleAudio()" id="audio-btn" class="text-slate-500 hover:text-indigo-600 transition" title="Suara Efek">
+                    <i class="fa-solid fa-volume-high" id="audio-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="max-w-7xl mx-auto flex overflow-x-auto gap-2 mt-3 pt-2 border-t border-slate-100 no-scrollbar">
+            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white transition flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-house"></i> Beranda & Misi
+            </button>
+            <button onclick="switchTab('materi')" id="tab-materi" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-book-open"></i> Modul Materi
+            </button>
+            <button onclick="switchTab('game-sort')" id="tab-game-sort" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-puzzle-piece"></i> Mini Game: Sorter Profesi
+            </button>
+            <button onclick="switchTab('game-detektif')" id="tab-game-detektif" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-magnifying-glass"></i> Detektif Pengangguran
+            </button>
+            <button onclick="switchTab('kalkulator')" id="tab-kalkulator" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-calculator"></i> Kalkulator Upah
+            </button>
+            <button onclick="switchTab('kuis')" id="tab-kuis" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-graduation-cap"></i> Ujian / Boss Fight
+            </button>
+            <button onclick="switchTab('pencapaian')" id="tab-pencapaian" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 whitespace-nowrap">
+                <i class="fa-solid fa-award"></i> Lencana & Sertifikat
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 py-6 flex-grow w-full">
+
+        <!-- 1. TAB: DASHBOARD & CAMPAIGN MAP -->
+        <div id="section-dashboard" class="space-y-6">
+            <!-- Welcome Banner -->
+            <div class="glass-card rounded-2xl p-6 md:p-8 shadow-xl border border-white/20 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="space-y-3">
+                    <div class="inline-flex items-center gap-2 bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-semibold">
+                        <i class="fa-solid fa-star text-amber-500"></i> Kurikulum Merdeka - Ekonomi Fase F
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">Selamat Datang di Dunia Ketenagakerjaan!</h2>
+                    <p class="text-slate-600 text-sm md:text-base max-w-2xl">
+                        Jelajahi konsep tenaga kerja, angkatan kerja, sistem upah, hingga pemecahan masalah pengangguran melalui petualangan interaktif. Selesaikan misi untuk naik pangkat!
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button onclick="switchTab('materi')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-lg transition flex items-center gap-2 text-sm">
+                            <i class="fa-solid fa-book-open"></i> Mulai Belajar Materi
+                        </button>
+                        <button onclick="switchTab('kuis')" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-5 py-2.5 rounded-xl shadow-lg transition flex items-center gap-2 text-sm">
+                            <i class="fa-solid fa-bolt"></i> Langsung Ujian Boss
+                        </button>
+                    </div>
+                </div>
+                <!-- Avatar Display Card -->
+                <div class="bg-gradient-to-br from-indigo-500 to-cyan-500 p-6 rounded-2xl text-white text-center shadow-lg w-full md:w-72 flex flex-col items-center justify-center animate-float">
+                    <div class="w-20 h-20 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-4xl mb-3 shadow-inner">
+                        <i id="avatar-icon" class="fa-solid fa-user-graduate"></i>
+                    </div>
+                    <h3 id="dash-rank-name" class="font-bold text-lg">Pencari Kerja</h3>
+                    <p class="text-xs text-indigo-100 mt-1">Pangkat Karir Anda</p>
+                    <!-- Progress Bar Level -->
+                    <div class="w-full bg-white/30 rounded-full h-2.5 mt-4 overflow-hidden">
+                        <div id="xp-progress-bar" class="bg-amber-400 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <span id="xp-progress-text" class="text-[11px] text-indigo-100 mt-1">0 / 100 XP ke Level Berikutnya</span>
+                </div>
+            </div>
+
+            <!-- Campaign Roadmap Missions -->
+            <div class="glass-card rounded-2xl p-6 shadow-xl border border-white/20">
+                <h3 class="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-map-location-dot text-indigo-600"></i> Peta Misi Kampanye Ketenagakerjaan
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                    <!-- Mission 1 -->
+                    <div onclick="switchTab('materi')" class="bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 p-4 rounded-xl cursor-pointer transition flex flex-col justify-between group">
+                        <div>
+                            <span class="text-xs font-bold text-indigo-600 bg-indigo-200 px-2.5 py-1 rounded-full">Misi 1</span>
+                            <h4 class="font-bold text-slate-800 mt-3 group-hover:text-indigo-700">Konsep Dasar Ketenagakerjaan</h4>
+                            <p class="text-xs text-slate-600 mt-1">Pahami beda angkatan kerja, kesempatan kerja, dan pengangguran.</p>
+                        </div>
+                        <div class="mt-4 flex justify-between items-center text-xs font-semibold text-indigo-600">
+                            <span><i class="fa-solid fa-bolt text-amber-500"></i> +20 XP</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+                    <!-- Mission 2 -->
+                    <div onclick="switchTab('game-sort')" class="bg-blue-50 hover:bg-blue-100 border border-blue-200 p-4 rounded-xl cursor-pointer transition flex flex-col justify-between group">
+                        <div>
+                            <span class="text-xs font-bold text-blue-600 bg-blue-200 px-2.5 py-1 rounded-full">Misi 2</span>
+                            <h4 class="font-bold text-slate-800 mt-3 group-hover:text-blue-700">Sorter Profesi & Kualitas</h4>
+                            <p class="text-xs text-slate-600 mt-1">Game sortir jenis tenaga kerja terdidik, terlatih, dan tidak terdidik.</p>
+                        </div>
+                        <div class="mt-4 flex justify-between items-center text-xs font-semibold text-blue-600">
+                            <span><i class="fa-solid fa-bolt text-amber-500"></i> +30 XP</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+                    <!-- Mission 3 -->
+                    <div onclick="switchTab('game-detektif')" class="bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 p-4 rounded-xl cursor-pointer transition flex flex-col justify-between group">
+                        <div>
+                            <span class="text-xs font-bold text-emerald-600 bg-emerald-200 px-2.5 py-1 rounded-full">Misi 3</span>
+                            <h4 class="font-bold text-slate-800 mt-3 group-hover:text-emerald-700">Detektif Pengangguran</h4>
+                            <p class="text-xs text-slate-600 mt-1">Investigasi jenis pengangguran struktural, friksional, dll.</p>
+                        </div>
+                        <div class="mt-4 flex justify-between items-center text-xs font-semibold text-emerald-600">
+                            <span><i class="fa-solid fa-bolt text-amber-500"></i> +40 XP</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+                    <!-- Mission 4 -->
+                    <div onclick="switchTab('kalkulator')" class="bg-purple-50 hover:bg-purple-100 border border-purple-200 p-4 rounded-xl cursor-pointer transition flex flex-col justify-between group">
+                        <div>
+                            <span class="text-xs font-bold text-purple-600 bg-purple-200 px-2.5 py-1 rounded-full">Misi 4</span>
+                            <h4 class="font-bold text-slate-800 mt-3 group-hover:text-purple-700">Kalkulator & Sistem Upah</h4>
+                            <p class="text-xs text-slate-600 mt-1">Simulasikan perhitungan upah menurut waktu, borongan, dan mitra.</p>
+                        </div>
+                        <div class="mt-4 flex justify-between items-center text-xs font-semibold text-purple-600">
+                            <span><i class="fa-solid fa-bolt text-amber-500"></i> +30 XP</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+                    <!-- Mission 5 -->
+                    <div onclick="switchTab('kuis')" class="bg-amber-50 hover:bg-amber-100 border border-amber-200 p-4 rounded-xl cursor-pointer transition flex flex-col justify-between group">
+                        <div>
+                            <span class="text-xs font-bold text-amber-600 bg-amber-200 px-2.5 py-1 rounded-full">Misi 5</span>
+                            <h4 class="font-bold text-slate-800 mt-3 group-hover:text-amber-700">Ujian Akhir (Boss Fight)</h4>
+                            <p class="text-xs text-slate-600 mt-1">Uji pemahaman komprehensif untuk meraih sertifikat menteri!</p>
+                        </div>
+                        <div class="mt-4 flex justify-between items-center text-xs font-semibold text-amber-600">
+                            <span><i class="fa-solid fa-bolt text-amber-500"></i> +100 XP</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. TAB: MODUL MATERI -->
+        <div id="section-materi" class="hidden space-y-6">
+            <div class="glass-card rounded-2xl p-6 md:p-8 shadow-xl border border-white/20">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b pb-4">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900"><i class="fa-solid fa-book-open text-indigo-600 mr-2"></i> Modul Belajar Ketenagakerjaan</h2>
+                        <p class="text-slate-600 text-sm">Materi lengkap Kurikulum Merdeka Ekonomi Kelas XI.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="changeMateriSub('konsep')" id="btn-materi-konsep" class="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white transition">1. Konsep Dasar</button>
+                        <button onclick="changeMateriSub('mutu')" id="btn-materi-mutu" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">2. Mutu & Sistem Upah</button>
+                        <button onclick="changeMateriSub('pengangguran')" id="btn-materi-pengangguran" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition">3. Pengangguran & Solusi</button>
+                    </div>
+                </div>
+
+                <!-- Materi Sub 1 -->
+                <div id="materi-konsep" class="space-y-6 text-slate-700">
+                    <div class="bg-indigo-50 border-l-4 border-indigo-600 p-4 rounded-r-xl">
+                        <h4 class="font-bold text-indigo-900 text-lg">A. Pengertian Dasar Ketenagakerjaan</h4>
+                        <p class="text-sm mt-1">Berdasarkan UU No. 13 Tahun 2003, <strong>Ketenagakerjaan</strong> adalah segala hal yang berhubungan dengan tenaga kerja sebelum, selama, dan sesudah masa kerja.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <div class="text-indigo-600 text-2xl font-bold mb-2"><i class="fa-solid fa-users"></i></div>
+                            <h5 class="font-bold text-slate-900">1. Tenaga Kerja</h5>
+                            <p class="text-xs text-slate-600 mt-2">Setiap orang yang mampu melakukan pekerjaan guna menghasilkan barang dan/atau jasa baik untuk memenuhi kebutuhan sendiri maupun masyarakat (Usia kerja di Indonesia: 15 - 64 tahun).</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <div class="text-emerald-600 text-2xl font-bold mb-2"><i class="fa-solid fa-person-digging"></i></div>
+                            <h5 class="font-bold text-slate-900">2. Angkatan Kerja</h5>
+                            <p class="text-xs text-slate-600 mt-2">Penduduk usia kerja (15-64 tahun) yang bekerja, atau yang tidak bekerja namun sedang aktif mencari pekerjaan (pengangguran terbuka).</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <div class="text-amber-600 text-2xl font-bold mb-2"><i class="fa-solid fa-house-user"></i></div>
+                            <h5 class="font-bold text-slate-900">3. Bukan Angkatan Kerja</h5>
+                            <p class="text-xs text-slate-600 mt-2">Penduduk usia kerja yang tidak bekerja dan tidak sedang mencari pekerjaan, seperti pelajar/mahasiswa, ibu rumah tangga, dan penerima pendapatan/pensiunan.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl flex items-center justify-between">
+                        <div>
+                            <h5 class="font-bold text-amber-900 text-sm">Selesaikan membaca modul ini!</h5>
+                            <p class="text-xs text-amber-700">Dapatkan +10 XP tambahan setelah membaca seluruh bagian materi.</p>
+                        </div>
+                        <button onclick="claimMateriReward(1)" id="btn-claim-1" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition shadow">Klaim XP</button>
+                    </div>
+                </div>
+
+                <!-- Materi Sub 2 -->
+                <div id="materi-mutu" class="hidden space-y-6 text-slate-700">
+                    <div class="bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-xl">
+                        <h4 class="font-bold text-blue-900 text-lg">B. Mutu Tenaga Kerja dan Sistem Upah</h4>
+                        <p class="text-sm mt-1">Kualitas tenaga kerja sangat menentukan produktivitas nasional dan tingkat upah yang diterima.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-4 rounded-xl border border-slate-200">
+                            <h5 class="font-bold text-slate-900 text-sm"><i class="fa-solid fa-graduation-cap text-indigo-600 mr-2"></i>Tenaga Kerja Terdidik</h5>
+                            <p class="text-xs text-slate-600 mt-1">Memiliki pendidikan formal tinggi (Dokter, Guru, Akuntan, Insinyur).</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200">
+                            <h5 class="font-bold text-slate-900 text-sm"><i class="fa-solid fa-screwdriver-wrench text-blue-600 mr-2"></i>Tenaga Kerja Terlatih</h5>
+                            <p class="text-xs text-slate-600 mt-1">Memiliki keahlian khusus dari pelatihan/pengalaman (Sopir, Mekanik, Tukang Mas).</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200">
+                            <h5 class="font-bold text-slate-900 text-sm"><i class="fa-solid fa-hands text-amber-600 mr-2"></i>Tenaga Kerja Tidak Terdidik & Terlatih</h5>
+                            <p class="text-xs text-slate-600 mt-1">Mengandalkan tenaga fisik tanpa pendidikan khusus (Kuli panggul, tukang sapu).</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                        <h5 class="font-bold text-slate-900 mb-3"><i class="fa-solid fa-money-bill-wave text-emerald-600 mr-2"></i>Macam-Macam Sistem Upah di Indonesia</h5>
+                        <ul class="list-disc list-inside text-xs space-y-2 text-slate-600">
+                            <li><strong>Sistem Upah Menurut Waktu:</strong> Upah dihitung berdasarkan lama bekerja (per jam, per hari, per bulan).</li>
+                            <li><strong>Sistem Upah Satuan Hasil (Borongan):</strong> Upah dihitung berdasarkan jumlah satuan barang yang berhasil dihasilkan pekerja.</li>
+                            <li><strong>Sistem Upah Mitra Usaha (Profit Sharing):</strong> Sebagian upah pekerja diberikan dalam bentuk saham atau pembagian laba perusahaan.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl flex items-center justify-between">
+                        <div>
+                            <h5 class="font-bold text-amber-900 text-sm">Selesaikan membaca modul ini!</h5>
+                            <p class="text-xs text-amber-700">Dapatkan +10 XP tambahan.</p>
+                        </div>
+                        <button onclick="claimMateriReward(2)" id="btn-claim-2" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition shadow">Klaim XP</button>
+                    </div>
+                </div>
+
+                <!-- Materi Sub 3 -->
+                <div id="materi-pengangguran" class="hidden space-y-6 text-slate-700">
+                    <div class="bg-emerald-50 border-l-4 border-emerald-600 p-4 rounded-r-xl">
+                        <h4 class="font-bold text-emerald-900 text-lg">C. Pengangguran dan Kebijakan Penanggulangannya</h4>
+                        <p class="text-sm mt-1">Pengangguran adalah masalah makroekonomi utama yang berdampak pada penurunan pendapatan nasional dan kesejahteraan sosial.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white p-4 rounded-xl border border-slate-200">
+                            <h5 class="font-bold text-slate-900 text-sm text-indigo-700">Jenis Pengangguran Berdasarkan Penyebabnya:</h5>
+                            <ul class="list-disc list-inside text-xs space-y-1.5 text-slate-600 mt-2">
+                                <li><strong>Friksional:</strong> Pengangguran bersifat sementara karena pekerja sedang berpindah pekerjaan.</li>
+                                <li><strong>Struktural:</strong> Akibat perubahan struktur ekonomi atau keterampilan yang tidak sesuai dengan kebutuhan industri.</li>
+                                <li><strong>Siklikal (Konjungtural):</strong> Akibat kelesuan ekonomi / resesi perusahaan.</li>
+                                <li><strong>Musiman:</strong> Terjadi pada sektor tertentu yang terikat musim (misal: petani di antara musim panen).</li>
+                            </ul>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200">
+                            <h5 class="font-bold text-slate-900 text-sm text-emerald-700">Kebijakan Mengatasi Pengangguran:</h5>
+                            <ul class="list-disc list-inside text-xs space-y-1.5 text-slate-600 mt-2">
+                                <li><strong>Kebijakan Fiskal & Moneter:</strong> Memperluas lapangan kerja melalui stimulus investasi.</li>
+                                <li><strong>Pelatihan Vokasi (BLK):</strong> Meningkatkan keterampilan agar sesuai dengan pasar kerja modern.</li>
+                                <li><strong>Bursa Kerja (Job Fair):</strong> Mempertemukan pencari kerja dan pemberi kerja secara efisien.</li>
+                                <li><strong>Mendorong Kewirausahaan (UMKM):</strong> Menciptakan lapangan kerja mandiri.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl flex items-center justify-between">
+                        <div>
+                            <h5 class="font-bold text-amber-900 text-sm">Selesaikan membaca modul ini!</h5>
+                            <p class="text-xs text-amber-700">Dapatkan +10 XP tambahan.</p>
+                        </div>
+                        <button onclick="claimMateriReward(3)" id="btn-claim-3" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition shadow">Klaim XP</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 3. TAB: MINI GAME - SORTER PROFESI -->
+        <div id="section-game-sort" class="hidden space-y-6">
+            <div class="glass-card rounded-2xl p-6 md:p-8 shadow-xl border border-white/20">
+                <div class="flex justify-between items-center mb-6 border-b pb-4">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900"><i class="fa-solid fa-puzzle-piece text-indigo-600 mr-2"></i> Mini Game: Sorter Kualitas Tenaga Kerja</h2>
+                        <p class="text-slate-600 text-sm">Seret atau pilih kategori yang tepat untuk setiap jenis profesi pekerja!</p>
+                    </div>
+                    <div class="bg-indigo-100 text-indigo-800 px-4 py-2 rounded-xl text-sm font-bold">
+                        Skor: <span id="sort-score">0</span> / 5
+                    </div>
+                </div>
+
+                <div id="sort-game-area" class="space-y-6">
+                    <div class="bg-indigo-50 p-6 rounded-2xl text-center border border-indigo-200">
+                        <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Profesi Tantangan #<span id="sort-current-idx">1</span></span>
+                        <h3 id="sort-card-title" class="text-2xl font-black text-slate-900 mt-2">Dokter Spesialis Bedah</h3>
+                        <p id="sort-card-desc" class="text-xs text-slate-600 mt-1">Memerlukan pendidikan formal kedokteran dan spesialisasi mendalam.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <button onclick="checkSortAnswer('Terdidik')" class="bg-white hover:bg-indigo-50 border-2 border-indigo-200 hover:border-indigo-500 p-5 rounded-xl font-bold text-indigo-900 transition shadow-sm flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-graduation-cap text-3xl text-indigo-600"></i>
+                            Tenaga Kerja Terdidik
+                        </button>
+                        <button onclick="checkSortAnswer('Terlatih')" class="bg-white hover:bg-blue-50 border-2 border-blue-200 hover:border-blue-500 p-5 rounded-xl font-bold text-blue-900 transition shadow-sm flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-screwdriver-wrench text-3xl text-blue-600"></i>
+                            Tenaga Kerja Terlatih
+                        </button>
+                        <button onclick="checkSortAnswer('Tidak Terdidik & Terlatih')" class="bg-white hover:bg-amber-50 border-2 border-amber-200 hover:border-amber-500 p-5 rounded-xl font-bold text-amber-900 transition shadow-sm flex flex-col items-center gap-2">
+                            <i class="fa-solid fa-hands text-3xl text-amber-600"></i>
+                            Tidak Terdidik & Terlatih
+                        </button>
+                    </div>
+                </div>
+
+                <div id="sort-result-box" class="hidden text-center py-8 space-y-4">
+                    <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-900">Misi Sorter Selesai!</h3>
+                    <p class="text-slate-600 text-sm">Anda berhasil mengklasifikasikan seluruh profesi dengan tepat dan meraih <strong class="text-indigo-600">+30 XP</strong>!</p>
+                    <button onclick="resetSortGame()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-xl shadow transition">Main Lagi</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. TAB: MINI GAME - DETEKTIF PENGANGGURAN -->
+        <div id="section-game-detektif" class="hidden space-y-6">
+            <div class="glass-card rounded-2xl p-6 md:p-8 shadow-xl border border-white/20">
+                <div class="flex justify-between items-center mb-6 border-b pb-4">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900"><i class="fa-solid fa-magnifying-glass text-emerald-600 mr-2"></i> Detektif Pengangguran & Solusi</h2>
+                        <p class="text-slate-600 text-sm">Analisis kasus nyata di masyarakat dan tentukan jenis pengangguran serta solusinya!</p>
+                    </div>
+                    <div class="bg-emerald-100 text-emerald-800 px-4 py-2 rounded-xl text-sm font-bold">
+                        Kasus <span id="detektif-idx">1</span> / 3
+                    </div>
+                </div>
+
+                <div id="detektif-game-area" class="space-y-6">
+                    <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl">
+                        <span class="text-xs font-bold text-slate-500 uppercase">Laporan Kasus Lapangan:</span>
+                        <p id="detektif-case-text" class="text-slate-800 font-medium mt-2 text-base md:text-lg">
+                            "Budi adalah seorang buruh tani di desa. Saat ini sedang berada di antara musim panen padi, sehingga Budi tidak memiliki pekerjaan untuk sementara waktu."
+                        </p>
+                    </div>
+
+                    <h4 class="font-bold text-slate-900 text-sm">Pilih Jenis Pengangguran yang Tepat:</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="detektif-options">
+                        <!-- Options generated by JS -->
+                    </div>
+                </div>
+
+                <div id="detektif-result-box" class="hidden text-center py-8 space-y-4">
+                    <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-slate-900">Kasus Berhasil Dipecahkan!</h3>
+                    <p class="text-slate-600 text-sm">Anda telah menguasai analisis jenis pengangguran dan mendapatkan <strong class="text-emerald-600">+40 XP</strong>!</p>
+                    <button onclick="resetDetektifGame()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-xl shadow transition">Selesaikan Kasus Lain</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. TAB: KALKULATOR UPAH & SIMULASI -->
+        <div id="section-kalkulator" class="hidden space-y-6">
+            <div class="glass-card rounded-2xl p-6 md:p-8 shadow-xl border border-white/20">
+                <div class="border-b pb-4 mb-6">
+                    <h2 class="text-2xl font-extrabold text-slate-900"><i class="fa-solid fa-calculator text-purple-600 mr-2"></i> Kalkulator & Simulasi Sistem Upah</h2>
+                    <p class="text-slate-600 text-sm">Hitung simulasi pendapatan pekerja berdasarkan sistem upah yang berlaku di perusahaan.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Form Input -->
+                    <div class="space-y-4 bg-purple-50/50 p-6 rounded-2xl border border-purple-100">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Sistem Upah:</label>
+                            <select id="calc-type" onchange="toggleCalcFields()" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                <option value="waktu">Upah Menurut Waktu (Jam/Hari)</option>
+                                <option value="satuan">Upah Satuan Hasil (Borongan Produk)</option>
+                                <option value="mitra">Upah Mitra Usaha (Bonus Laba)</option>
+                            </select>
+                        </div>
+
+                        <div id="field-waktu">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Jam Kerja / Hari:</label>
+                            <input type="number" id="calc-jam" value="8" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                            <label class="block text-xs font-bold text-slate-700 mt-3 mb-1">Tarif Upah per Jam (Rp):</label>
+                            <input type="number" id="calc-tarif-jam" value="25000" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                        </div>
+
+                        <div id="field-satuan" class="hidden">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Unit Barang Dihasilkan:</label>
+                            <input type="number" id="calc-unit" value="150" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                            <label class="block text-xs font-bold text-slate-700 mt-3 mb-1">Tarif Upah per Unit (Rp):</label>
+                            <input type="number" id="calc-tarif-unit" value="5000" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                        </div>
+
+                        <div id="field-mitra" class="hidden">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Gaji Pokok Dasar (Rp):</label>
+                            <input type="number" id="calc-pokok" value="3000000" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                            <label class="block text-xs font-bold text-slate-700 mt-3 mb-1">Bonus Pembagian Laba Perusahaan (Rp):</label>
+                            <input type="number" id="calc-bonus" value="750000" class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                        </div>
+
+                        <button onclick="calculateWage()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-xl shadow-lg transition text-sm">
+                            <i class="fa-solid fa-calculator mr-2"></i> Hitung Total Pendapatan Upah
+                        </button>
+                    </div>
+
+                    <!-- Result Panel -->
+                    <div class="bg-gradient-to-br from-purple-900 to-indigo-900 p-8 rounded-2xl text-white flex flex-col justify-between shadow-xl">
+                        <div>
+                            <span class="text-xs uppercase tracking-widest text-purple-300 font-semibold">Hasil Simulasi Kalkulator</span>
+                            <h3 class="text-3xl font-extrabold mt-3" id="calc-result-total">Rp 200.000</h3>
+                            <p class="text-xs text-purple-200 mt-2" id="calc-result-desc">Perhitungan berdasarkan tarif upah per jam kerja harian.</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10 mt-6">
+                            <div class="flex items-center gap-2 text-xs text-amber-300 font-semibold mb-1">
+                                <i class="fa-solid fa-lightbulb"></i> Catatan Ekonomi Kurikulum Merdeka
+                            </div>
+                            <p class="text-xs text-slate-200 leading-relaxed">
+                                Sistem upah bertujuan memberikan keadilan, motivasi kerja, serta jaminan kelayakan hidup bagi pekerja beserta keluarganya.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. TAB: KUIS / BOSS FIGHT -->
+        <div id="section-kuis" class="hidden space-y-6">
+            <div class="glass-card rounded-2xl p-6 md:p-8 shadow-xl border border-white/20 max-w-3xl mx-auto">
+                <div id="quiz-header" class="flex justify-between items-center mb-6 border-b pb-4">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900"><i class="fa-solid fa-graduation-cap text-amber-500 mr-2"></i> Ujian Akhir (Boss Fight)</h2>
+                        <p class="text-slate-600 text-sm">Jawab 5 pertanyaan kunci ekonomi ketenagakerjaan dengan benar!</p>
+                    </div>
+                    <div class="bg-amber-100 text-amber-800 px-4 py-2 rounded-xl text-sm font-bold">
+                        Soal <span id="quiz-current-num">1</span> / 5
+                    </div>
+                </div>
+
+                <div id="quiz-card-area" class="space-y-6">
+                    <h3 id="quiz-question-text" class="text-lg md:text-xl font-bold text-slate-900">
+                        Pertanyaan kuis akan dimuat di sini...
+                    </h3>
+
+                    <div id="quiz-options-container" class="space-y-3">
+                        <!-- Options injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Quiz Completion Result Screen -->
+                <div id="quiz-result-screen" class="hidden text-center py-8 space-y-6">
+                    <div class="w-20 h-20 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto text-4xl shadow-inner animate-bounce">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-3xl font-extrabold text-slate-900">Boss Fight Selesai!</h3>
+                        <p class="text-slate-600 mt-2 text-base">Skor Akhir Anda: <strong id="quiz-final-score" class="text-indigo-600 text-xl">5/5</strong></p>
+                        <p class="text-xs text-slate-500 mt-1" id="quiz-reward-msg">Anda mendapatkan +100 XP dan membuka lencana khusus!</p>
+                    </div>
+                    <div class="flex justify-center gap-4 pt-4">
+                        <button onclick="restartQuiz()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-6 py-3 rounded-xl transition text-sm">Ulangi Ujian</button>
+                        <button onclick="switchTab('pencapaian')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl shadow-lg transition text-sm">Lihat Sertifikat</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. TAB: LENCANA & SERTIFIKAT -->
+        <div id="section-pencapaian" class="hidden space-y-6">
+            <div class="glass-card rounded-2xl p-6 md:p-8 shadow-xl border border-white/20">
+                <div class="border-b pb-4 mb-6 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-900"><i class="fa-solid fa-award text-amber-500 mr-2"></i> Lencana & Sertifikat Penghargaan</h2>
+                        <p class="text-slate-600 text-sm">Koleksi lencana prestasi Anda dan cetak sertifikat resmi kelulusan modul.</p>
+                    </div>
+                </div>
+
+                <!-- Badges Grid -->
+                <h3 class="font-bold text-slate-900 mb-4 text-base">Koleksi Lencana Penghargaan:</h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                    <!-- Badge 1 -->
+                    <div id="badge-1" class="bg-slate-100 border border-slate-200 p-4 rounded-2xl text-center opacity-65 transition">
+                        <div class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto text-2xl mb-3">
+                            <i class="fa-solid fa-book"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-sm">Pembelajar Rajin</h4>
+                        <p class="text-[11px] text-slate-500 mt-1">Selesaikan semua modul bacaan.</p>
+                    </div>
+                    <!-- Badge 2 -->
+                    <div id="badge-2" class="bg-slate-100 border border-slate-200 p-4 rounded-2xl text-center opacity-65 transition">
+                        <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto text-2xl mb-3">
+                            <i class="fa-solid fa-puzzle-piece"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-sm">Ahli Sorter</h4>
+                        <p class="text-[11px] text-slate-500 mt-1">Selesaikan game sorter profesi.</p>
+                    </div>
+                    <!-- Badge 3 -->
+                    <div id="badge-3" class="bg-slate-100 border border-slate-200 p-4 rounded-2xl text-center opacity-65 transition">
+                        <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-2xl mb-3">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-sm">Detektif Handal</h4>
+                        <p class="text-[11px] text-slate-500 mt-1">Selesaikan game detektif pengangguran.</p>
+                    </div>
+                    <!-- Badge 4 -->
+                    <div id="badge-4" class="bg-slate-100 border border-slate-200 p-4 rounded-2xl text-center opacity-65 transition">
+                        <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl mb-3">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-sm">Menteri Ekonomi</h4>
+                        <p class="text-[11px] text-slate-500 mt-1">Lulus ujian akhir Boss Fight dengan baik.</p>
+                    </div>
+                </div>
+
+                <!-- Digital Certificate Box -->
+                <div id="certificate-box" class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-8 rounded-2xl text-white text-center border-4 border-amber-400/50 shadow-2xl relative overflow-hidden">
+                    <div class="absolute -right-10 -bottom-10 text-white/5 text-9xl font-black pointer-events-none">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">Sertifikat Kelulusan Resmi Kurikulum Merdeka</span>
+                    <h3 class="text-2xl md:text-3xl font-extrabold mt-2 font-serif text-amber-100">Sertifikat Kompetensi Ketenagakerjaan</h3>
+                    <p class="text-xs text-slate-300 mt-2 max-w-md mx-auto">Diberikan dengan bangga kepada pelajar teladan atas keberhasilan menyelesaikan seluruh misi petualangan ekonomi.</p>
+                    
+                    <div class="my-6 inline-block border-b border-amber-400/40 pb-2 px-8">
+                        <span id="cert-name" class="text-xl font-bold text-amber-300">Siswa Teladan Kelas XI</span>
+                    </div>
+
+                    <div class="flex justify-center gap-4">
+                        <button onclick="printCertificate()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-6 py-2.5 rounded-xl shadow-lg transition text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-print"></i> Cetak / Unduh Sertifikat
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white/80 backdrop-blur-md border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-8">
+        <p>Ketenagakerjaan Quest • Game Edukasi Interaktif Ekonomi Kelas XI SMA Kurikulum Merdeka &copy; 2026</p>
+    </footer>
+
+    <!-- JAVASCRIPT GAME LOGIC -->
+    <script>
+        // Game State Variables
+        let gameState = {
+            xp: 0,
+            coins: 0,
+            levelTitle: "Pencari Kerja",
+            avatarIcon: "fa-user-graduate",
+            audioEnabled: true,
+            modulesRead: { 1: false, 2: false, 3: false },
+            sortCompleted: false,
+            detektifCompleted: false,
+            quizCompleted: false,
+            badgesUnlocked: [false, false, false, false]
+        };
+
+        // Ranks Definition
+        const ranks = [
+            { minXp: 0, title: "Pencari Kerja", icon: "fa-user-graduate" },
+            { minXp: 100, title: "Tenaga Kerja Muda", icon: "fa-briefcase" },
+            { minXp: 250, title: "Spesialis Vokasi", icon: "fa-screwdriver-wrench" },
+            { minXp: 450, title: "Ahli Ekonomi Madya", icon: "fa-chart-line" },
+            { minXp: 700, title: "Menteri Ketenagakerjaan", icon: "fa-crown" }
+        ];
+
+        // Web Audio API Sound Synthesizer
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            if (!gameState.audioEnabled) return;
+            if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'success') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(120, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.25);
+            } else if (type === 'coin') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(900, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.2);
+            }
+        }
+
+        function toggleAudio() {
+            gameState.audioEnabled = !gameState.audioEnabled;
+            const icon = document.getElementById('audio-icon');
+            if (gameState.audioEnabled) {
+                icon.className = "fa-solid fa-volume-high";
+            } else {
+                icon.className = "fa-solid fa-volume-xmark";
+            }
+        }
+
+        // Navigation Controller
+        function switchTab(tabId) {
+            const tabs = ['dashboard', 'materi', 'game-sort', 'game-detektif', 'kalkulator', 'kuis', 'pencapaian'];
+            tabs.forEach(t => {
+                document.getElementById(`section-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                if (btn) {
+                    btn.className = "tab-btn px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 whitespace-nowrap";
+                }
+            });
+
+            document.getElementById(`section-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = "tab-btn px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white transition flex items-center gap-2 whitespace-nowrap";
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // XP & Rank Manager
+        function addReward(xpAmt, coinAmt) {
+            gameState.xp += xpAmt;
+            gameState.coins += coinAmt;
+            playSound('coin');
+            
+            // Check Rank
+            let currentRankObj = ranks[0];
+            let nextRankXp = 100;
+            for (let i = 0; i < ranks.length; i++) {
+                if (gameState.xp >= ranks[i].minXp) {
+                    currentRankObj = ranks[i];
+                    nextRankXp = (ranks[i+1] ? ranks[i+1].minXp : ranks[i].minXp + 200);
+                }
+            }
+
+            gameState.levelTitle = currentRankObj.title;
+            gameState.avatarIcon = currentRankObj.icon;
+
+            // Update UI
+            document.getElementById('nav-xp').innerText = gameState.xp;
+            document.getElementById('nav-coins').innerText = gameState.coins;
+            document.getElementById('nav-level-title').innerText = gameState.levelTitle;
+            document.getElementById('dash-rank-name').innerText = gameState.levelTitle;
+            document.getElementById('avatar-icon').className = `fa-solid ${gameState.avatarIcon}`;
+
+            // Progress bar
+            let progressPercent = Math.min(100, (gameState.xp / nextRankXp) * 100);
+            document.getElementById('xp-progress-bar').style.width = progressPercent + '%';
+            document.getElementById('xp-progress-text').innerText = `${gameState.xp} / ${nextRankXp} XP ke Pangkat Berikutnya`;
+
+            // Confetti on milestone
+            if (xpAmt >= 40) {
+                confetti({ particleCount: 60, spread: 60, origin: { y: 0.6 } });
+            }
+        }
+
+        // Materi Rewards
+        function claimMateriReward(modId) {
+            if (!gameState.modulesRead[modId]) {
+                gameState.modulesRead[modId] = true;
+                addReward(15, 10);
+                playSound('success');
+                const btn = document.getElementById(`btn-claim-${modId}`);
+                btn.innerText = "Sudah Diklaim ✓";
+                btn.disabled = true;
+                btn.className = "bg-slate-400 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-not-allowed";
+
+                // Check Badge 1
+                if (gameState.modulesRead[1] && gameState.modulesRead[2] && gameState.modulesRead[3]) {
+                    unlockBadge(0);
+                }
+            }
+        }
+
+        // Materi Sub Tabs
+        function changeMateriSub(sub) {
+            ['konsep', 'mutu', 'pengangguran'].forEach(s => {
+                document.getElementById(`materi-${s}`).classList.add('hidden');
+                document.getElementById(`btn-materi-${s}`).className = "px-4 py-2 rounded-lg text-sm font-semibold bg-slate-200 text-slate-700 hover:bg-slate-300 transition";
+            });
+            document.getElementById(`materi-${sub}`).classList.remove('hidden');
+            document.getElementById(`btn-materi-${sub}`).className = "px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white transition";
+        }
+
+        // Mini Game 1: Sorter Profesi
+        const sortItems = [
+            { title: "Dokter Spesialis Bedah", desc: "Memerlukan pendidikan formal kedokteran tinggi.", cat: "Terdidik" },
+            { title: "Mekanik Mobil Senior", desc: "Memiliki keahlian khusus hasil pelatihan & pengalaman.", cat: "Terlatih" },
+            { title: "Kuli Panggul Pasar", desc: "Mengandalkan tenaga fisik tanpa pendidikan khusus.", cat: "Tidak Terdidik & Terlatih" },
+            { title: "Guru Ekonomi SMA", desc: "Memerlukan gelar sarjana pendidikan ekonomi.", cat: "Terdidik" },
+            { title: "Tukang Las Bersertifikat", desc: "Memiliki sertifikat keahlian teknik pengelasan khusus.", cat: "Terlatih" }
+        ];
+        let currentSortIdx = 0;
+        let sortScoreCount = 0;
+
+        function loadSortItem() {
+            if (currentSortIdx < sortItems.length) {
+                document.getElementById('sort-current-idx').innerText = currentSortIdx + 1;
+                document.getElementById('sort-card-title').innerText = sortItems[currentSortIdx].title;
+                document.getElementById('sort-card-desc').innerText = sortItems[currentSortIdx].desc;
+            } else {
+                document.getElementById('sort-game-area').classList.add('hidden');
+                document.getElementById('sort-result-box').classList.remove('hidden');
+                if (!gameState.sortCompleted) {
+                    gameState.sortCompleted = true;
+                    addReward(30, 20);
+                    unlockBadge(1);
+                }
+            }
+        }
+
+        function checkSortAnswer(selectedCat) {
+            if (sortItems[currentSortIdx].cat === selectedCat) {
+                playSound('success');
+                sortScoreCount++;
+                document.getElementById('sort-score').innerText = sortScoreCount;
+                currentSortIdx++;
+                loadSortItem();
+            } else {
+                playSound('error');
+                alert("Kategori belum tepat! Silakan pelajari kembali modul mutu tenaga kerja.");
+            }
+        }
+
+        function resetSortGame() {
+            currentSortIdx = 0;
+            sortScoreCount = 0;
+            document.getElementById('sort-score').innerText = 0;
+            document.getElementById('sort-game-area').classList.remove('hidden');
+            document.getElementById('sort-result-box').classList.add('hidden');
+            loadSortItem();
+        }
+
+        // Mini Game 2: Detektif Pengangguran
+        const detektifCases = [
+            {
+                case: "Budi adalah buruh tani yang tidak memiliki pekerjaan di antara musim panen padi.",
+                options: ["Pengangguran Musiman", "Pengangguran Friksional", "Pengangguran Struktural", "Pengangguran Siklikal"],
+                correct: 0,
+                explanation: "Benar! Ini adalah pengangguran musiman karena terikat oleh siklus musim pertanian."
+            },
+            {
+                case: "Siti baru saja lulus kuliah dan sedang mencari pekerjaan pertama yang sesuai dengan jurusannya.",
+                options: ["Pengangguran Struktural", "Pengangguran Friksional", "Pengangguran Musiman", "Pengangguran Tersembunyi"],
+                correct: 1,
+                explanation: "Tepat! Pengangguran friksional terjadi karena perpindahan atau pencarian pekerjaan awal."
+            },
+            {
+                case: "Pabrik tekstil beralih menggunakan mesin robot otomatis, sehingga banyak buruh pabrik yang diberhentikan karena keahliannya tidak lagi sesuai.",
+                options: ["Pengangguran Siklikal", "Pengangguran Musiman", "Pengangguran Struktural", "Pengangguran Friksional"],
+                correct: 2,
+                explanation: "Sangat tepat! Ini adalah pengangguran struktural akibat perubahan teknologi dan kebutuhan keterampilan."
+            }
+        ];
+        let currentDetektifIdx = 0;
+
+        function loadDetektifCase() {
+            if (currentDetektifIdx < detektifCases.length) {
+                document.getElementById('detektif-idx').innerText = currentDetektifIdx + 1;
+                let c = detektifCases[currentDetektifIdx];
+                document.getElementById('detektif-case-text').innerText = `"${c.case}"`;
+                
+                let optContainer = document.getElementById('detektif-options');
+                optContainer.innerHTML = '';
+                c.options.forEach((opt, idx) => {
+                    let btn = document.createElement('button');
+                    btn.className = "bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-500 p-4 rounded-xl text-left font-semibold text-slate-800 text-sm transition shadow-sm";
+                    btn.innerText = opt;
+                    btn.onclick = () => checkDetektifAnswer(idx);
+                    optContainer.appendChild(btn);
+                });
+            } else {
+                document.getElementById('detektif-game-area').classList.add('hidden');
+                document.getElementById('detektif-result-box').classList.remove('hidden');
+                if (!gameState.detektifCompleted) {
+                    gameState.detektifCompleted = true;
+                    addReward(40, 25);
+                    unlockBadge(2);
+                }
+            }
+        }
+
+        function checkDetektifAnswer(selectedIdx) {
+            let c = detektifCases[currentDetektifIdx];
+            if (selectedIdx === c.correct) {
+                playSound('success');
+                alert(c.explanation);
+                currentDetektifIdx++;
+                loadDetektifCase();
+            } else {
+                playSound('error');
+                alert("Kurang tepat! Coba analisis kembali penyebab penganggurannya.");
+            }
+        }
+
+        function resetDetektifGame() {
+            currentDetektifIdx = 0;
+            document.getElementById('detektif-game-area').classList.remove('hidden');
+            document.getElementById('detektif-result-box').classList.add('hidden');
+            loadDetektifCase();
+        }
+
+        // Kalkulator Upah Logic
+        function toggleCalcFields() {
+            let type = document.getElementById('calc-type').value;
+            document.getElementById('field-waktu').classList.add('hidden');
+            document.getElementById('field-satuan').classList.add('hidden');
+            document.getElementById('field-mitra').classList.add('hidden');
+
+            if (type === 'waktu') document.getElementById('field-waktu').classList.remove('hidden');
+            if (type === 'satuan') document.getElementById('field-satuan').classList.remove('hidden');
+            if (type === 'mitra') document.getElementById('field-mitra').classList.remove('hidden');
+            calculateWage();
+        }
+
+        function calculateWage() {
+            let type = document.getElementById('calc-type').value;
+            let total = 0;
+            let desc = "";
+
+            if (type === 'waktu') {
+                let jam = parseFloat(document.getElementById('calc-jam').value) || 0;
+                let tarif = parseFloat(document.getElementById('calc-tarif-jam').value) || 0;
+                total = jam * tarif;
+                desc = `Perhitungan: ${jam} jam kerja × Rp ${tarif.toLocaleString('id-ID')} per jam.`;
+            } else if (type === 'satuan') {
+                let unit = parseFloat(document.getElementById('calc-unit').value) || 0;
+                let tarifUnit = parseFloat(document.getElementById('calc-tarif-unit').value) || 0;
+                total = unit * tarifUnit;
+                desc = `Perhitungan: ${unit} unit produk × Rp ${tarifUnit.toLocaleString('id-ID')} per unit.`;
+            } else if (type === 'mitra') {
+                let pokok = parseFloat(document.getElementById('calc-pokok').value) || 0;
+                let bonus = parseFloat(document.getElementById('calc-bonus').value) || 0;
+                total = pokok + bonus;
+                desc = `Perhitungan: Gaji Pokok (Rp ${pokok.toLocaleString('id-ID')}) + Bonus Laba (Rp ${bonus.toLocaleString('id-ID')}).`;
+            }
+
+            document.getElementById('calc-result-total').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+            document.getElementById('calc-result-desc').innerText = desc;
+        }
+
+        // Ujian / Boss Fight Quiz
+        const quizQuestions = [
+            {
+                q: "Penduduk usia kerja (15-64 tahun) yang sudah bekerja atau sedang aktif mencari pekerjaan disebut...",
+                options: ["Bukan Angkatan Kerja", "Angkatan Kerja", "Tenaga Kerja Penganggur", "Pengangguran Terselubung"],
+                correct: 1
+            },
+            {
+                q: "Tenaga kerja yang memerlukan pendidikan formal tinggi seperti dokter, guru, dan pengacara dikategorikan sebagai tenaga kerja...",
+                options: ["Terdidik", "Terlatih", "Tidak Terdidik", "Musiman"],
+                correct: 0
+            },
+            {
+                q: "Jenis pengangguran yang diakibatkan oleh pekerja yang sedang berpindah dari satu pekerjaan ke pekerjaan lain secara sukarela disebut...",
+                options: ["Pengangguran Struktural", "Pengangguran Siklikal", "Pengangguran Friksional", "Pengangguran Musiman"],
+                correct: 2
+            },
+            {
+                q: "Sistem upah di mana besarnya upah dihitung berdasarkan jumlah satuan barang yang berhasil dihasilkan oleh pekerja dinamakan...",
+                options: ["Sistem Upah Menurut Waktu", "Sistem Upah Satuan Hasil (Borongan)", "Sistem Upah Mitra Usaha", "Sistem Upah Minimum Regional"],
+                correct: 1
+            },
+            {
+                q: "Kebijakan yang paling tepat untuk mengatasi pengangguran struktural akibat perubahan teknologi adalah...",
+                options: ["Memberikan Bantuan Tunai Langsung", "Menyelenggarakan Pelatihan Vokasi dan Keterampilan (BLK)", "Menurunkan Tingkat Suku Bunga Bank", "Membatasi Jam Kerja Karyawan"],
+                correct: 1
+            }
+        ];
+        let currentQuizIdx = 0;
+        let quizScoreCount = 0;
+
+        function loadQuizQuestion() {
+            if (currentQuizIdx < quizQuestions.length) {
+                document.getElementById('quiz-current-num').innerText = currentQuizIdx + 1;
+                let qObj = quizQuestions[currentQuizIdx];
+                document.getElementById('quiz-question-text').innerText = qObj.q;
+
+                let container = document.getElementById('quiz-options-container');
+                container.innerHTML = '';
+                qObj.options.forEach((opt, idx) => {
+                    let btn = document.createElement('button');
+                    btn.className = "w-full bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-500 p-4 rounded-xl text-left font-semibold text-slate-800 text-sm transition shadow-sm";
+                    btn.innerText = opt;
+                    btn.onclick = () => checkQuizAnswer(idx);
+                    container.appendChild(btn);
+                });
+            } else {
+                // Quiz Complete
+                document.getElementById('quiz-card-area').classList.add('hidden');
+                document.getElementById('quiz-header').classList.add('hidden');
+                document.getElementById('quiz-result-screen').classList.remove('hidden');
+                document.getElementById('quiz-final-score').innerText = `${quizScoreCount} / ${quizQuestions.length}`;
+
+                if (!gameState.quizCompleted) {
+                    gameState.quizCompleted = true;
+                    addReward(100, 50);
+                    unlockBadge(3);
+                }
+            }
+        }
+
+        function checkQuizAnswer(selectedIdx) {
+            let qObj = quizQuestions[currentQuizIdx];
+            if (selectedIdx === qObj.correct) {
+                playSound('success');
+                quizScoreCount++;
+            } else {
+                playSound('error');
+            }
+            currentQuizIdx++;
+            loadQuizQuestion();
+        }
+
+        function restartQuiz() {
+            currentQuizIdx = 0;
+            quizScoreCount = 0;
+            document.getElementById('quiz-card-area').classList.remove('hidden');
+            document.getElementById('quiz-header').classList.remove('hidden');
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            loadQuizQuestion();
+        }
+
+        // Badge Unlocking System
+        function unlockBadge(badgeIndex) {
+            gameState.badgesUnlocked[badgeIndex] = true;
+            let badgeEl = document.getElementById(`badge-${badgeIndex + 1}`);
+            badgeEl.classList.remove('opacity-65', 'bg-slate-100');
+            badgeEl.classList.add('bg-amber-50', 'border-amber-300', 'shadow-md', 'scale-105');
+            confetti({ particleCount: 40, spread: 50 });
+        }
+
+        // Certificate Print
+        function printCertificate() {
+            let name = prompt("Masukkan Nama Lengkap Anda untuk Sertifikat:", "Siswa Teladan Kelas XI");
+            if (name) {
+                document.getElementById('cert-name').innerText = name;
+                window.print();
+            }
+        }
+
+        // Initialize App on Load
+        window.onload = function() {
+            loadSortItem();
+            loadDetektifCase();
+            loadQuizQuestion();
+            toggleCalcFields();
+        };
+    </script>
+</body>
+</html>
